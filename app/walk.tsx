@@ -10,6 +10,7 @@ import { router } from 'expo-router';
 import { useTheme } from '../constants/ThemeContext';
 import { FONTS } from '../constants/theme';
 import { BreathingGlow, PopIn } from '../components/animations';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -100,7 +101,28 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export default function WalkSessionScreen() {
   const { theme: T } = useTheme();
-  const [steps, setSteps] = useState(6842);
+  const [steps, setSteps] = useState(0);
+
+  // Load steps on mount
+  useEffect(() => {
+    const loadSteps = async () => {
+      try {
+        const today = new Date().toISOString().split('T')[0];
+        const storedData = await AsyncStorage.getItem('@daily_steps');
+        if (storedData) {
+          const { date, count } = JSON.parse(storedData);
+          if (date === today) {
+            setSteps(count);
+          } else {
+            setSteps(0);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    loadSteps();
+  }, []);
 
   // Simulate walking
   useEffect(() => {
@@ -110,7 +132,13 @@ export default function WalkSessionScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  const handleEnd = () => {
+  const handleEnd = async () => {
+    try {
+      const today = new Date().toISOString().split('T')[0];
+      await AsyncStorage.setItem('@daily_steps', JSON.stringify({ date: today, count: steps }));
+    } catch (err) {
+      console.error('Failed to save steps', err);
+    }
     router.back();
   };
 

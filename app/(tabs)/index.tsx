@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import * as Location from 'expo-location';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../../constants/ThemeContext';
 import { FONTS, cardShadow, glowShadow } from '../../constants/theme';
 import {
@@ -32,7 +34,6 @@ import {
 
 const { width } = Dimensions.get('window');
 
-const STEPS = 6842;
 const GOAL  = 10000;
 
 const OFFERS = [
@@ -46,6 +47,68 @@ export default function HomeScreen() {
   const { theme: T } = useTheme();
   const s = makeStyles(T);
 
+  const [steps, setSteps] = useState(0);
+  const [locationName, setLocationName] = useState('Finding nearest airport...');
+  const [terminalName, setTerminalName] = useState('Terminal 1');
+
+  useEffect(() => {
+    // 1. Check daily step count in AsyncStorage
+    const checkDailySteps = async () => {
+      try {
+        const today = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
+        const storedData = await AsyncStorage.getItem('@daily_steps');
+        
+        if (storedData) {
+          const { date, count } = JSON.parse(storedData);
+          if (date === today) {
+            setSteps(count); // same day, load saved steps
+          } else {
+            // new day, reset to 0
+            await AsyncStorage.setItem('@daily_steps', JSON.stringify({ date: today, count: 0 }));
+            setSteps(0);
+          }
+        } else {
+          // first time launch
+          await AsyncStorage.setItem('@daily_steps', JSON.stringify({ date: today, count: 0 }));
+          setSteps(0);
+        }
+      } catch (err) {
+        console.error('Error loading steps', err);
+      }
+    };
+
+    // 2. Fetch location & reverse geocode
+    const fetchLocation = async () => {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted') {
+          setLocationName('Location Access Denied');
+          return;
+        }
+
+        const loc = await Location.getCurrentPositionAsync({});
+        const geocode = await Location.reverseGeocodeAsync({
+          latitude: loc.coords.latitude,
+          longitude: loc.coords.longitude,
+        });
+
+        if (geocode && geocode.length > 0) {
+          const city = geocode[0].city || geocode[0].subregion || 'Local';
+          setLocationName(`${city} Airport`);
+          setTerminalName('Terminal 1');
+        } else {
+          setLocationName('Unknown Airport');
+        }
+      } catch (err) {
+        console.error('Error fetching location', err);
+        setLocationName('Could not find location');
+      }
+    };
+
+    checkDailySteps();
+    fetchLocation();
+  }, []);
+
   return (
     <View style={s.root}>
       <ScrollView
@@ -58,10 +121,10 @@ export default function HomeScreen() {
         <PopIn delay={0}>
           <View style={s.locationRow}>
             <View>
-              <Text style={s.eyebrow}>Terminal 2, BLR</Text>
+              <Text style={s.eyebrow}>{terminalName}</Text>
               <View style={s.locationInner}>
                 <MapPinIcon size={14} stroke={T.gold} />
-                <Text style={s.locationText}>Kempegowda International</Text>
+                <Text style={s.locationText}>{locationName}</Text>
               </View>
             </View>
             <PressScale>
@@ -85,7 +148,7 @@ export default function HomeScreen() {
 
           <View style={s.ringWrap}>
             <MultiRing
-              progress={STEPS / GOAL}
+              progress={steps / GOAL}
               size={224}
               gold={T.gold}
               trackColor={`${T.gold}22`}
@@ -93,7 +156,7 @@ export default function HomeScreen() {
             {/* Center text */}
             <View style={s.ringCenter}>
               <Text style={[s.stepNumeral, { color: T.text }]}>
-                {STEPS.toLocaleString()}
+                {steps.toLocaleString()}
               </Text>
               <Text style={[s.stepSub, { color: T.textSub }]}>
                 of {GOAL.toLocaleString()} steps

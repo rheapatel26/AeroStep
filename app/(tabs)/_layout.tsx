@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../constants/ThemeContext';
 import { FONTS } from '../../constants/theme';
-import { HomeIcon, StarIcon, WalletIcon, UserIcon, SunIcon, MoonIcon } from '../../components/svg/illustrations';
+import { HomeIcon, StarIcon, WalletIcon, UserIcon, SunIcon, MoonIcon, MapPinIcon } from '../../components/svg/illustrations';
 
 function TabIcon({
   IconComponent,
@@ -92,6 +92,15 @@ export default function TabsLayout() {
           title: 'Rewards',
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={StarIcon} label="Rewards" focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="map"
+        options={{
+          title: 'Map',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon IconComponent={MapPinIcon} label="Map" focused={focused} />
           ),
         }}
       />

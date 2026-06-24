@@ -23,15 +23,18 @@ import {
   PopIn,
   PressScale,
 } from '../../components/animations';
+import { Alert, ActivityIndicator } from 'react-native';
 
-const COIN_BALANCE = 2450;
+const COIN_BALANCE = 10000;
+const COIN_VALUE_INR = COIN_BALANCE * 0.075; // 1 coin = ₹0.075
 
+// Xoxoday Plum Rewards catalog — fixed denomination tiers
 const REDEMPTIONS = [
-  { Icon: UPIIcon,       name: 'Withdraw to UPI',     sub: '₹245.00 available',         primary: true },
-  { Icon: BriefcaseIcon, name: 'Duty Free Voucher',   sub: 'Min. 1,500 coins',          },
-  { Icon: CoffeeIcon,    name: 'Plaza Premium Lounge', sub: '2,000 coins · Single entry', },
-  { Icon: GiftIcon,      name: 'IndiGo Miles',        sub: '500 coins = 100 miles',      },
-  { Icon: WifiIcon,      name: 'AeroWifi Premium',    sub: '400 coins · 1 hour',         },
+  { Icon: GiftIcon,      name: 'Amazon ₹50 Voucher',       sub: '667 coins',                 primary: true },
+  { Icon: GiftIcon,      name: 'Amazon ₹100 Voucher',      sub: '1,333 coins',               },
+  { Icon: CoffeeIcon,    name: 'Starbucks ₹250 Voucher',   sub: '3,333 coins',               },
+  { Icon: BriefcaseIcon, name: 'Plaza Premium Lounge',     sub: '2,000 coins · Single entry', },
+  { Icon: WifiIcon,      name: 'AeroWifi Premium',         sub: '400 coins · 1 hour',         },
 ];
 
 const TXNS = [
@@ -44,6 +47,78 @@ const TXNS = [
 export default function WalletScreen() {
   const { theme: T } = useTheme();
   const s = makeStyles(T);
+  const [loading, setLoading] = React.useState(false);
+  const [balance, setBalance] = React.useState(0);
+
+  // Sync balance with backend on load
+  React.useEffect(() => {
+    const fetchBalance = async () => {
+      try {
+        const response = await fetch('http://192.168.0.92:3000/api/user');
+        const data = await response.json();
+        if (data.coins !== undefined) {
+          setBalance(data.coins);
+        }
+      } catch (err) {
+        console.error('Failed to sync balance', err);
+        setBalance(COIN_BALANCE); // fallback
+      }
+    };
+    fetchBalance();
+  }, []);
+
+  const handleRedeem = async (product: typeof REDEMPTIONS[0]) => {
+    // Parse coins from string like "667 coins" -> 667
+    const coinsStr = product.sub.split(' ')[0].replace(/,/g, '');
+    const coinsToDeduct = parseInt(coinsStr, 10);
+
+    if (isNaN(coinsToDeduct)) {
+      Alert.alert('Error', 'Invalid coin amount');
+      return;
+    }
+
+    Alert.alert(
+      'Confirm Redemption',
+      `Redeem ${product.name} for ${coinsToDeduct} coins?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Redeem', 
+          style: 'default',
+          onPress: async () => {
+            setLoading(true);
+            try {
+              // Note: Use localhost since we are running on iOS simulator/device natively
+              // On physical iOS device, you might need the actual local IP of your Mac instead of localhost
+              // e.g. 192.168.1.X. Using localhost for simulator.
+              const response = await fetch('http://192.168.0.92:3000/api/redeem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  productId: product.name,
+                  coinsToDeduct,
+                  userEmail: 'rhea@example.com'
+                })
+              });
+
+              const data = await response.json();
+              if (data.success) {
+                setBalance(data.newBalance);
+                Alert.alert('Success!', `Voucher code: ${data.voucher.voucherCode}\nCheck your email.`);
+              } else {
+                Alert.alert('Error', data.error || 'Redemption failed');
+              }
+            } catch (error) {
+              console.error(error);
+              Alert.alert('Error', 'Could not connect to backend.');
+            } finally {
+              setLoading(false);
+            }
+          }
+        }
+      ]
+    );
+  };
 
   return (
     <View style={s.root}>
@@ -61,14 +136,14 @@ export default function WalletScreen() {
           <PopIn delay={0} style={{ alignItems: 'center' }}>
             <Text style={s.eyebrow}>AeroCoins Balance</Text>
             <Text style={[s.heroNumeral, { color: T.text }]}>
-              {COIN_BALANCE.toLocaleString()}
+              {balance.toLocaleString()}
             </Text>
             <Text style={s.heroSub}>AERCOINS</Text>
           </PopIn>
 
           <PopIn delay={100} style={s.heroStatsRow}>
             {[
-              { val: '₹245', lbl: 'Cash Value' },
+              { val: `₹${COIN_VALUE_INR.toFixed(0)}`, lbl: 'Voucher Value' },
               { val: '2×',   lbl: 'Multiplier' },
               { val: 'Gold', lbl: 'Tier'        },
             ].map((stat, i) => (
@@ -93,7 +168,7 @@ export default function WalletScreen() {
 
             return (
               <PopIn key={i} delay={220 + i * 50}>
-                <PressScale>
+                <PressScale onPress={() => handleRedeem(item)}>
                   <View style={[
                     s.redemptionRow,
                     isFirst ? s.redemptionFirst : isLast ? s.redemptionLast : s.redemptionMid,
@@ -107,7 +182,7 @@ export default function WalletScreen() {
                       <Text style={[s.redemptionName, { color: T.text }]}>{item.name}</Text>
                       <Text style={[s.redemptionSub, { color: T.textDim }]}>{item.sub}</Text>
                     </View>
-                    <ChevronRightIcon size={16} stroke={isFirst ? T.gold : T.textDim} />
+                    {loading ? <ActivityIndicator size="small" color={T.gold} /> : <ChevronRightIcon size={16} stroke={isFirst ? T.gold : T.textDim} />}
                   </View>
                 </PressScale>
               </PopIn>
@@ -115,12 +190,12 @@ export default function WalletScreen() {
           })}
         </View>
 
-        {/* ── UPI Withdraw CTA ── */}
+        {/* ── Browse Catalog CTA ── */}
         <PopIn delay={500} style={s.ctaWrap}>
           <PressScale>
             <View style={[s.ctaBtn, { backgroundColor: T.text }]}>
               <Text style={[s.ctaLabel, { color: T.bg0 }]}>
-                Withdraw to UPI  ·  ₹245.00
+                Browse Plum Catalog  →
               </Text>
             </View>
           </PressScale>

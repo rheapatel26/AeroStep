@@ -12,7 +12,11 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.aerostep.app"
+      "bundleIdentifier": "com.aerostep.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "AeroStep uses your location to track your walks and show nearby redemption spots.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "AeroStep uses your location to track your walks and show nearby redemption spots."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -21,7 +25,11 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.aerostep.app"
+      "package": "com.aerostep.app",
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -29,7 +37,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-splash-screen"
+      "expo-splash-screen",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AeroStep uses your location to track your walks and show nearby redemption spots."
+        }
+      ]
     ]
   }
 }
