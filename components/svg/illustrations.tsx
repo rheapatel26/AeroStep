@@ -3,88 +3,78 @@ import Svg, {
   Path,
   Circle,
   Ellipse,
-  Rect,
   Line,
+  Rect,
   G,
-  Polyline,
 } from 'react-native-svg';
 
-// ── Monochromatic palette for SVGs ──
-const C = {
-  ink:    '#0D0D0D',   // primary strokes
-  mid:    '#4B5563',   // secondary strokes
-  light:  '#9CA3AF',   // muted strokes
-  subtle: '#E5E7EB',   // very light lines / fills
-  bg:     '#FFFFFF',   // fill white
-  bgCard: '#FFFFFF',
-  bgDeep: '#F9F9F9',
-};
+// ── All illustrations are theme-aware — pass stroke color explicitly ──
 
-// ── Airplane — clean line-art outline ──
-export function AirplaneSVG({ size = 200 }: { size?: number }) {
-  const h = size * 0.58;
+// ── Thin-line airplane trail — single continuous stroke ──
+export function PlaneTrailSVG({ size = 200, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
+  const w = size;
+  const h = size * 0.62;
   return (
-    <Svg width={size} height={h} viewBox="0 0 200 116" fill="none">
-      {/* Fuselage */}
+    <Svg width={w} height={h} viewBox="0 0 200 124" fill="none">
+      {/* Dashed trail */}
       <Path
-        d="M22 76 C30 90 55 96 92 94 C130 92 158 82 176 60 C182 52 180 48 174 47 C148 55 118 59 88 63 C58 67 36 72 22 76Z"
-        fill={C.bg}
-        stroke={C.ink}
-        strokeWidth="2"
+        d="M 10 108 C 40 102 60 88 80 68 C 100 48 112 34 128 24 C 144 14 158 11 170 18"
+        stroke={stroke}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity={0.45}
+        strokeDasharray="3 7"
+      />
+      {/* Plane body */}
+      <Path
+        d="M 170 18 L 188 11 L 200 6 L 188 20 L 172 26 L 170 18 Z"
+        stroke={stroke}
+        strokeWidth="1.4"
         strokeLinejoin="round"
+        fill="none"
+        opacity={0.9}
       />
       {/* Wing */}
-      <Path
-        d="M88 64 C94 46 108 30 138 26 C122 40 108 56 102 64Z"
-        fill={C.subtle}
-        stroke={C.ink}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      {/* Tail fin */}
-      <Path
-        d="M30 76 C24 62 16 44 10 28 C20 36 28 56 32 74Z"
-        fill={C.subtle}
-        stroke={C.ink}
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      {/* Small tail */}
-      <Path
-        d="M24 82 C18 86 10 88 6 84 C16 79 24 77 26 77Z"
-        fill={C.mid}
-        strokeLinejoin="round"
-      />
-      {/* Windows */}
-      <Circle cx="148" cy="66" r="5" fill={C.bg} stroke={C.light} strokeWidth="1.2" />
-      <Circle cx="130" cy="69" r="5" fill={C.bg} stroke={C.light} strokeWidth="1.2" />
-      <Circle cx="112" cy="72" r="5" fill={C.bg} stroke={C.light} strokeWidth="1.2" />
-      {/* Engine */}
-      <Path
-        d="M102 74 C110 73 116 71 116 76 C116 81 110 82 102 80 C97 78 97 74 102 74Z"
-        fill={C.subtle}
-        stroke={C.light}
-        strokeWidth="1.2"
-      />
+      <Path d="M 182 17 L 188 8 L 194 14" stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" opacity={0.7} />
+      {/* Tail */}
+      <Path d="M 172 20 L 170 28 L 176 25" stroke={stroke} strokeWidth="1.2" strokeLinejoin="round" opacity={0.7} />
+      {/* Glow dots along path */}
+      <Circle cx="80"  cy="68" r="2" fill={stroke} opacity={0.25} />
+      <Circle cx="128" cy="24" r="2" fill={stroke} opacity={0.25} />
+      <Circle cx="188" cy="13" r="4" fill={stroke} opacity={0.2}  />
+      <Circle cx="188" cy="13" r="2" fill={stroke} opacity={0.7}  />
     </Svg>
   );
 }
 
-// ── Cloud — subtle grey outline ──
-export function CloudSVG({ w = 110, fill = C.subtle }: { w?: number; fill?: string }) {
-  const h = w * 0.56;
+// ── Minimalist globe — single-stroke ──
+export function GlobeSVG({ size = 140, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
+  const cx = size / 2;
   return (
-    <Svg width={w} height={h} viewBox="0 0 110 62">
-      <Ellipse cx="55" cy="42" rx="42" ry="20" fill={fill} stroke={C.subtle} strokeWidth="1" />
-      <Circle cx="32" cy="36" r="18" fill={fill} stroke={C.subtle} strokeWidth="1" />
-      <Circle cx="56" cy="28" r="22" fill={fill} stroke={C.subtle} strokeWidth="1" />
-      <Circle cx="80" cy="35" r="16" fill={fill} stroke={C.subtle} strokeWidth="1" />
+    <Svg width={size} height={size} viewBox="0 0 140 140" fill="none">
+      <Circle cx={cx} cy={cx} r={55} stroke={stroke} strokeWidth="1" opacity={0.5} />
+      <Ellipse cx={cx} cy={cx} rx={26} ry={55} stroke={stroke} strokeWidth="0.8" opacity={0.28} />
+      <Ellipse cx={cx} cy={cx} rx={48} ry={55} stroke={stroke} strokeWidth="0.7" opacity={0.18} />
+      <Ellipse cx={cx} cy={48} rx={50} ry={14} stroke={stroke} strokeWidth="0.8" opacity={0.28} />
+      <Ellipse cx={cx} cy={cx} rx={55} ry={7}  stroke={stroke} strokeWidth="0.9" opacity={0.32} />
+      <Ellipse cx={cx} cy={92} rx={50} ry={14} stroke={stroke} strokeWidth="0.8" opacity={0.28} />
+      {/* Flight path arc */}
+      <Path
+        d={`M 28 76 Q ${cx} 44 112 66`}
+        stroke={stroke}
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeDasharray="3 5"
+        opacity={0.65}
+      />
+      <Circle cx={cx} cy={cx} r="4" fill={stroke} opacity={0.28} />
+      <Circle cx={cx} cy={cx} r="2" fill={stroke} opacity={0.65} />
     </Svg>
   );
 }
 
-// ── Footprint — simple monochromatic ──
-export function FootprintSVG({ size = 18, flip = false }: { size?: number; flip?: boolean }) {
+// ── Footprint — single foot ──
+export function FootprintSVG({ size = 16, stroke = '#8A8A8E', flip = false }: { size?: number; stroke?: string; flip?: boolean }) {
   return (
     <Svg
       width={size}
@@ -92,285 +82,215 @@ export function FootprintSVG({ size = 18, flip = false }: { size?: number; flip?
       viewBox="0 0 18 29"
       style={{ transform: [{ scaleX: flip ? -1 : 1 }] }}
     >
-      <Ellipse cx="9"   cy="20" rx="6.5" ry="9"   fill={C.light} />
-      <Ellipse cx="4.5" cy="10" rx="2.8" ry="3.5" fill={C.light} />
-      <Ellipse cx="8.5" cy="7"  rx="2.4" ry="3.2" fill={C.light} />
-      <Ellipse cx="12.5" cy="8" rx="2.2" ry="3"   fill={C.light} />
-      <Ellipse cx="16"  cy="12" rx="2"   ry="2.8" fill={C.light} />
+      <Ellipse cx="9"    cy="20" rx="6.5" ry="9"   fill={stroke} opacity={0.7} />
+      <Ellipse cx="4.5"  cy="10" rx="2.8" ry="3.5" fill={stroke} opacity={0.6} />
+      <Ellipse cx="8.5"  cy="7"  rx="2.4" ry="3.2" fill={stroke} opacity={0.6} />
+      <Ellipse cx="12.5" cy="8"  rx="2.2" ry="3"   fill={stroke} opacity={0.6} />
+      <Ellipse cx="16"   cy="12" rx="2"   ry="2.8" fill={stroke} opacity={0.6} />
     </Svg>
   );
 }
 
-// ── Coin — clean circular token ──
-export function CoinSVG({ size = 24 }: { size?: number }) {
+// ── Flame — thin-line, single weight ──
+export function FlameSVG({ size = 22, stroke = '#C9A876', active = true }: { size?: number; stroke?: string; active?: boolean }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Circle cx="12" cy="12" r="10.5" fill={C.subtle} stroke={C.ink} strokeWidth="1.4" />
-      <Circle cx="12" cy="12" r="7"    fill="none"     stroke={C.mid} strokeWidth="1" />
-      {/* Letter C representing coin */}
+    <Svg width={size} height={size * 1.3} viewBox="0 0 24 31" fill="none">
       <Path
-        d="M14 9.5 C13 8.8 11 8.8 10 10 C9 11.2 9 12.8 10 14 C11 15.2 13 15.2 14 14.5"
-        stroke={C.ink}
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </Svg>
-  );
-}
-
-// ── Coin Stack — simple stacked circles ──
-export function CoinStackSVG({ size = 32 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size * 0.85} viewBox="0 0 32 27">
-      <Ellipse cx="16" cy="23" rx="12" ry="4.5" fill={C.subtle} stroke={C.light} strokeWidth="1" />
-      <Rect x="4" y="14" width="24" height="9" fill={C.subtle} />
-      <Ellipse cx="16" cy="14" rx="12" ry="4.5" fill={C.bgCard} stroke={C.mid}   strokeWidth="1" />
-      <Ellipse cx="16" cy="9"  rx="12" ry="4.5" fill={C.subtle} stroke={C.light} strokeWidth="1" />
-      <Rect x="4" y="4" width="24" height="5" fill={C.subtle} />
-      <Ellipse cx="16" cy="4"  rx="12" ry="4.5" fill={C.bgCard} stroke={C.ink}   strokeWidth="1" />
-    </Svg>
-  );
-}
-
-// ── Coin Jar — clean glass-jar silhouette ──
-export function CoinJarSVG({ size = 140 }: { size?: number }) {
-  const h = size * 1.35;
-  return (
-    <Svg width={size} height={h} viewBox="0 0 140 189">
-      {/* Jar body */}
-      <Path
-        d="M26 72 C24 86 18 144 20 164 C22 178 38 188 70 188 C102 188 118 178 120 164 C122 144 116 86 114 72Z"
-        fill={C.subtle}
-        stroke={C.mid}
-        strokeWidth="2"
+        d="M12 2 C12 2 19 11 19 18.5 C19 23 16.5 26.5 12 28.5 C7.5 26.5 5 23 5 18.5 C5 11 12 2 12 2Z"
+        stroke={stroke}
+        strokeWidth="1.5"
         strokeLinejoin="round"
+        fill="none"
+        opacity={active ? 0.9 : 0.35}
       />
-      {/* Jar neck */}
-      <Rect x="34" y="50" width="72" height="26" rx="8" fill={C.bgCard} stroke={C.mid} strokeWidth="1.5" />
-      {/* Jar lid */}
-      <Rect x="26" y="36" width="88" height="18" rx="6" fill={C.ink} />
-      {/* Coin stacks inside */}
-      <Ellipse cx="70" cy="156" rx="32" ry="11" fill={C.light} opacity={0.7} />
-      <Ellipse cx="70" cy="146" rx="32" ry="11" fill={C.light} opacity={0.6} />
-      <Ellipse cx="70" cy="136" rx="32" ry="11" fill={C.mid}   opacity={0.5} />
-      {/* Glass highlight */}
-      <Path d="M36 92 C34 114 32 146 34 162" stroke={C.bg} strokeWidth="3" strokeLinecap="round" opacity={0.4} />
-    </Svg>
-  );
-}
-
-// ── Walker — minimal stick-figure silhouette ──
-export function WalkerSVG({ size = 72 }: { size?: number }) {
-  const w = size * 0.72;
-  return (
-    <Svg width={w} height={size} viewBox="0 0 52 100">
-      {/* Head */}
-      <Circle cx="26" cy="14" r="11" fill={C.bgCard} stroke={C.ink} strokeWidth="2" />
-      {/* Body */}
-      <Line x1="26" y1="25" x2="26" y2="54" stroke={C.ink} strokeWidth="2.5" strokeLinecap="round" />
-      {/* Arms */}
-      <Line x1="26" y1="32" x2="10" y2="44" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
-      <Line x1="26" y1="32" x2="42" y2="38" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
-      {/* Legs */}
-      <Line x1="26" y1="54" x2="14" y2="76" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
-      <Line x1="26" y1="54" x2="40" y2="72" stroke={C.ink} strokeWidth="2" strokeLinecap="round" />
-      {/* Feet */}
-      <Line x1="14" y1="76" x2="6"  y2="82" stroke={C.mid} strokeWidth="2" strokeLinecap="round" />
-      <Line x1="40" y1="72" x2="50" y2="76" stroke={C.mid} strokeWidth="2" strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-// ── Flame — minimal outline flame ──
-export function FlameSVG({ size = 28, active = true }: { size?: number; active?: boolean }) {
-  const h = size * 1.28;
-  return (
-    <Svg width={size} height={h} viewBox="0 0 28 36">
-      {active ? (
-        <>
-          <Path
-            d="M14 2 C14 2 21 11 21 19 C21 24 18.5 27.5 14 29 C9.5 27.5 7 24 7 19 C7 11 14 2 14 2Z"
-            fill={C.subtle}
-            stroke={C.ink}
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <Path
-            d="M14 12 C14 12 17 17 17 21 C17 24 15.5 26.5 14 28 C12.5 26.5 11 24 11 21 C11 17 14 12 14 12Z"
-            fill={C.mid}
-            opacity={0.4}
-          />
-        </>
-      ) : (
+      {active && (
         <Path
-          d="M14 4 C14 4 19 12 19 18 C19 22 17 25 14 27 C11 25 9 22 9 18 C9 12 14 4 14 4Z"
-          fill={C.subtle}
-          stroke={C.light}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
+          d="M12 13 C12 13 15 17 15 20.5 C15 23 13.5 25.5 12 27 C10.5 25.5 9 23 9 20.5 C9 17 12 13 12 13Z"
+          fill={stroke}
+          opacity={0.28}
         />
       )}
     </Svg>
   );
 }
 
-// ── Crown — minimal outline crown ──
-export function CrownSVG({ size = 40 }: { size?: number }) {
-  const h = size * 0.68;
+// ── Crown — thin-line ──
+export function CrownSVG({ size = 24, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
   return (
-    <Svg width={size} height={h} viewBox="0 0 40 27">
+    <Svg width={size} height={size * 0.72} viewBox="0 0 24 17" fill="none">
       <Path
-        d="M4 24 L4 11 L13 18 L20 3 L27 18 L36 11 L36 24Z"
-        fill={C.subtle}
-        stroke={C.ink}
-        strokeWidth="1.8"
+        d="M2 15 L2 7 L8 12 L12 2 L16 12 L22 7 L22 15Z"
+        stroke={stroke}
+        strokeWidth="1.5"
         strokeLinejoin="round"
-      />
-      <Rect x="4" y="21" width="32" height="4.5" rx="2" fill={C.ink} />
-      <Circle cx="20" cy="4"  r="2.5" fill={C.ink} />
-      <Circle cx="4"  cy="11" r="2"   fill={C.ink} />
-      <Circle cx="36" cy="11" r="2"   fill={C.ink} />
-    </Svg>
-  );
-}
-
-// ── Coffee cup — clean outline ──
-export function CoffeeSVG({ size = 44 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 44 44">
-      {/* Cup body */}
-      <Path
-        d="M6 18 H30 Q34 18 34 22 L34 38 Q34 42 30 42 H6 Q2 42 2 38 L2 22 Q2 18 6 18Z"
-        fill={C.subtle}
-        stroke={C.mid}
-        strokeWidth="1.6"
-      />
-      {/* Handle */}
-      <Path
-        d="M30 22 C37 22 41 24 41 28 C41 32 37 34 30 34"
-        stroke={C.mid}
-        strokeWidth="1.6"
         fill="none"
-        strokeLinecap="round"
       />
-      {/* Saucer top */}
-      <Path
-        d="M8 18 C8 11 13 7 18 7 C23 7 28 11 28 18"
-        fill={C.ink}
-        strokeLinecap="round"
-      />
-      {/* Steam lines */}
-      <Path d="M13 11 C13 9 15 7 15 5" stroke={C.light} strokeWidth="1.4" strokeLinecap="round" />
-      <Path d="M20 9 C20 7 22 5 22 3"  stroke={C.light} strokeWidth="1.4" strokeLinecap="round" />
+      <Rect x="2" y="13" width="20" height="3" rx="1.5" fill={stroke} />
+      <Circle cx="12" cy="2.5" r="1.5" fill={stroke} />
+      <Circle cx="2"  cy="7"   r="1.5" fill={stroke} />
+      <Circle cx="22" cy="7"   r="1.5" fill={stroke} />
     </Svg>
   );
 }
 
-// ── Burger — clean lines ──
-export function BurgerSVG({ size = 44 }: { size?: number }) {
+// ── Lucide-style thin-line icon set ──
+// All icons: 1.5px stroke, fill="none", strokeLinecap="round", strokeLinejoin="round"
+
+const BASE = { fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const, strokeWidth: 1.5 };
+
+export function HomeIcon({ size = 24, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 44 44">
-      {/* Bun top */}
-      <Path d="M6 17 Q22 9 38 17" fill={C.ink} strokeLinecap="round" />
-      {/* Patty */}
-      <Rect x="5" y="17" width="34" height="6" rx="1" fill={C.mid} />
-      {/* Lettuce */}
-      <Rect x="5" y="23" width="34" height="5" rx="1" fill={C.light} />
-      {/* Tomato */}
-      <Rect x="5" y="28" width="34" height="5" rx="1" fill={C.subtle} stroke={C.light} strokeWidth="1" />
-      {/* Bun bottom */}
-      <Path
-        d="M5 33 H39 Q41 33 41 35 Q41 38 39 38 H5 Q3 38 3 35 Q3 33 5 33Z"
-        fill={C.ink}
-      />
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <Path d="M9 22V12h6v10" />
     </Svg>
   );
 }
 
-// ── Gift — clean outline ──
-export function GiftSVG({ size = 44 }: { size?: number }) {
+export function StarIcon({ size = 24, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 44 44">
-      {/* Box */}
-      <Path
-        d="M5 20 H39 Q42 20 42 23 L42 42 Q42 44 39 44 H5 Q2 44 2 42 L2 23 Q2 20 5 20Z"
-        fill={C.subtle}
-        stroke={C.mid}
-        strokeWidth="1.6"
-      />
-      {/* Ribbon top */}
-      <Rect x="3" y="15" width="38" height="8" rx="2" fill={C.ink} />
-      {/* Vertical ribbon */}
-      <Line x1="22" y1="15" x2="22" y2="44" stroke={C.bgCard} strokeWidth="2.5" />
-      {/* Bow left */}
-      <Path d="M22 15 C18 9 12 7 10 11 C8 15 14 17 22 15Z" fill={C.mid} />
-      {/* Bow right */}
-      <Path d="M22 15 C26 9 32 7 34 11 C36 15 30 17 22 15Z" fill={C.mid} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
     </Svg>
   );
 }
 
-// ── Suitcase — clean outline ──
-export function SuitcaseSVG({ size = 36 }: { size?: number }) {
+export function WalletIcon({ size = 24, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 36 36">
-      {/* Body */}
-      <Path
-        d="M4 12 H32 Q36 12 36 16 L36 32 Q36 36 32 36 H4 Q0 36 0 32 L0 16 Q0 12 4 12Z"
-        fill={C.subtle}
-        stroke={C.mid}
-        strokeWidth="1.6"
-      />
-      {/* Handle */}
-      <Path
-        d="M12 6 H24 Q27 6 27 9 L27 12 H9 L9 9 Q9 6 12 6Z"
-        fill="none"
-        stroke={C.ink}
-        strokeWidth="1.8"
-      />
-      {/* Centre divider */}
-      <Line x1="18" y1="12" x2="18" y2="32" stroke={C.light} strokeWidth="1.2" />
-      <Line x1="4"  y1="22" x2="32" y2="22" stroke={C.light} strokeWidth="1.2" />
-      {/* Wheels */}
-      <Circle cx="9"  cy="35" r="2" fill={C.mid} />
-      <Circle cx="27" cy="35" r="2" fill={C.mid} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M20 12V8H6a2 2 0 0 1 0-4h14v4" />
+      <Path d="M4 6v12c0 1.1.9 2 2 2h14v-4" />
+      <Path d="M18 12a2 2 0 0 0 0 4h2v-4Z" />
     </Svg>
   );
 }
 
-// ── Boarding Pass — clean outline ──
-export function BoardingPassSVG({ size = 48 }: { size?: number }) {
-  const h = size * 0.62;
+export function UserIcon({ size = 24, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
   return (
-    <Svg width={size} height={h} viewBox="0 0 48 30">
-      <Path
-        d="M2 2 H46 Q48 2 48 6 L48 24 Q48 28 46 28 H2 Q0 28 0 24 L0 6 Q0 2 2 2Z"
-        fill={C.subtle}
-        stroke={C.mid}
-        strokeWidth="1.6"
-      />
-      <Line x1="32" y1="2" x2="32" y2="28" stroke={C.light} strokeWidth="1" strokeDasharray="2 2" />
-      <Circle cx="2"  cy="14" r="4" fill={C.bgDeep} stroke={C.mid} strokeWidth="1" />
-      <Circle cx="46" cy="14" r="4" fill={C.bgDeep} stroke={C.mid} strokeWidth="1" />
-      {/* Barcode lines */}
-      {[36,38,40,42,44].map((x, i) => (
-        <Line key={i} x1={x} y1="6" x2={x} y2="22" stroke={i % 2 === 0 ? C.ink : C.mid} strokeWidth={i % 2 === 0 ? 1.5 : 0.8} />
-      ))}
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <Circle cx="12" cy="7" r="4" stroke={stroke} strokeWidth={1.5} fill="none" />
     </Svg>
   );
 }
 
-// ── Wifi — clean outline signal ──
-export function WifiSVG({ size = 44 }: { size?: number }) {
+export function BellIcon({ size = 24, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 44 44">
-      <Path d="M6 22 Q22 10 38 22"  stroke={C.ink}   strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      <Path d="M11 28 Q22 19 33 28" stroke={C.mid}   strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      <Path d="M17 34 Q22 28 27 34" stroke={C.light} strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      <Circle cx="22" cy="39" r="3" fill={C.ink} />
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+      <Path d="M13.73 21a2 2 0 0 1-3.46 0" />
     </Svg>
   );
 }
 
+export function MapPinIcon({ size = 18, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
+      <Circle cx="12" cy="10" r="3" stroke={stroke} strokeWidth={1.5} fill="none" />
+    </Svg>
+  );
+}
+
+export function ChevronRightIcon({ size = 18, stroke = '#5A5A5E' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="m9 18 6-6-6-6" />
+    </Svg>
+  );
+}
+
+export function CoffeeIcon({ size = 22, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M17 8h1a4 4 0 0 1 0 8h-1" />
+      <Path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+      <Line x1="6" y1="2" x2="6" y2="4" stroke={stroke} strokeWidth={1.5} />
+      <Line x1="10" y1="2" x2="10" y2="4" stroke={stroke} strokeWidth={1.5} />
+      <Line x1="14" y1="2" x2="14" y2="4" stroke={stroke} strokeWidth={1.5} />
+    </Svg>
+  );
+}
+
+export function BriefcaseIcon({ size = 22, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Rect x="2" y="7" width="20" height="14" rx="2" stroke={stroke} strokeWidth={1.5} />
+      <Path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    </Svg>
+  );
+}
+
+export function WifiIcon({ size = 22, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M5 12.55a11 11 0 0 1 14.08 0" />
+      <Path d="M1.42 9a16 16 0 0 1 21.16 0" />
+      <Path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+      <Circle cx="12" cy="20" r="1" fill={stroke} stroke="none" />
+    </Svg>
+  );
+}
+
+export function GiftIcon({ size = 22, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M20 12v10H4V12" />
+      <Path d="M22 7H2v5h20V7z" />
+      <Path d="M12 22V7" />
+      <Path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+      <Path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+    </Svg>
+  );
+}
+
+export function SunIcon({ size = 22, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Circle cx="12" cy="12" r="4" stroke={stroke} strokeWidth={1.5} />
+      <Path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </Svg>
+  );
+}
+
+export function MoonIcon({ size = 22, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </Svg>
+  );
+}
+
+export function ArrowUpRightIcon({ size = 18, stroke = '#4ADE80' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M7 7h10v10" /><Path d="M7 17 17 7" />
+    </Svg>
+  );
+}
+
+export function ArrowDownLeftIcon({ size = 18, stroke = '#F87171' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M17 7 7 17" /><Path d="M17 17H7V7" />
+    </Svg>
+  );
+}
+
+export function PlaneIcon({ size = 22, stroke = '#8A8A8E' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Path d="M17.8 19.2 16 11l3.5-3.5C21 6 21 4 19.5 2.5S18 2 16.5 3.5L13 7l-8.2-1.8a.4.4 0 0 0-.4.1L3 6.8a.4.4 0 0 0 .1.6L8.3 11 5 14H2l-1 2 2 1h2l1-2 3-3.3 4.2 5.2a.4.4 0 0 0 .6.1l1.1-1.1a.4.4 0 0 0 .1-.4Z" />
+    </Svg>
+  );
+}
+
+export function UPIIcon({ size = 22, stroke = '#C9A876' }: { size?: number; stroke?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" {...BASE} stroke={stroke}>
+      <Rect x="2" y="5" width="20" height="14" rx="2" stroke={stroke} strokeWidth={1.5} />
+      <Line x1="2" y1="10" x2="22" y2="10" stroke={stroke} strokeWidth={1.5} />
+    </Svg>
+  );
+}
 

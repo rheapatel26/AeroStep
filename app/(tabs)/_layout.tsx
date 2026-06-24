@@ -1,118 +1,78 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import Svg, { Path, Circle, Rect } from 'react-native-svg';
-import { P, FONTS } from '../../constants/theme';
-
-// ── Minimal monochromatic SF-style icons ──
-
-function HomeIcon({ color, size = 22 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H15V15H9V21H4C3.45 21 3 20.55 3 20V10.5Z"
-        fill={color}
-      />
-    </Svg>
-  );
-}
-
-function RewardsIcon({ color, size = 22 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 2L14.09 8.26L21 9L15.64 13.97L17.18 21L12 17.77L6.82 21L8.36 13.97L3 9L9.91 8.26L12 2Z"
-        fill={color}
-      />
-    </Svg>
-  );
-}
-
-function WalletIcon({ color, size = 22 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Rect x="2" y="5" width="20" height="16" rx="3" fill={color} opacity={0.18} />
-      <Path
-        d="M2 8H22M2 8V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8M2 8V7C2 5.9 2.9 5 4 5H20C21.1 5 22 5.9 22 7V8"
-        stroke={color}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Circle cx="17" cy="14" r="2" fill={color} />
-    </Svg>
-  );
-}
-
-function ProfileIcon({ color, size = 22 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="8" r="4" fill={color} />
-      <Path
-        d="M4 20C4 16.69 7.58 14 12 14C16.42 14 20 16.69 20 20"
-        stroke={color}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </Svg>
-  );
-}
+import { useTheme } from '../../constants/ThemeContext';
+import { FONTS } from '../../constants/theme';
+import { HomeIcon, StarIcon, WalletIcon, UserIcon, SunIcon, MoonIcon } from '../../components/svg/illustrations';
 
 function TabIcon({
   IconComponent,
   label,
   focused,
 }: {
-  IconComponent: React.FC<{ color: string; size?: number }>;
-  label: string;
+  IconComponent: React.FC<{ size: number; stroke: string }>;
+  label:  string;
   focused: boolean;
 }) {
-  const scale = useSharedValue(focused ? 1 : 0.92);
-
-  React.useEffect(() => {
-    scale.value = withSpring(focused ? 1.05 : 0.92, { damping: 12, stiffness: 280 });
-  }, [focused]);
-
-  const animStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
-  const activeColor   = P.text;        // near-black
-  const inactiveColor = P.textMuted;   // grey
-  const color = focused ? activeColor : inactiveColor;
+  const { theme: T } = useTheme();
+  const c = focused ? T.gold : T.textDim;
 
   return (
-    <Animated.View style={[styles.tabItem, animStyle]}>
-      <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-        <IconComponent color={color} size={22} />
+    <View style={styles.tabItem}>
+      <View style={[styles.iconWrap, focused && { backgroundColor: T.goldDim }]}>
+        <IconComponent size={22} stroke={c} />
       </View>
-      <Text style={[styles.tabLabel, { color }]}>{label}</Text>
-    </Animated.View>
+      <Text style={[styles.tabLabel, { color: c, fontFamily: FONTS.caption }]}>
+        {label}
+      </Text>
+    </View>
   );
 }
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { theme: T, isDark, toggleTheme } = useTheme();
+
+  const tabBarHeight = 58 + insets.bottom;
 
   return (
     <Tabs
       screenOptions={{
-        headerShown: false,
+        headerShown: true,
+        headerStyle:          { backgroundColor: T.bg1 },
+        headerShadowVisible:   false,
+        headerTitleStyle:     {
+          fontFamily:    FONTS.heading,
+          fontSize:      17,
+          color:         T.text,
+          letterSpacing: -0.4,
+        },
+        headerTintColor: T.text,
+        headerRight: () => (
+          <TouchableOpacity
+            onPress={toggleTheme}
+            style={[styles.themeToggle, { backgroundColor: T.bg3, borderColor: T.border }]}
+            activeOpacity={0.8}
+          >
+            {isDark
+              ? <SunIcon  size={18} stroke={T.gold} />
+              : <MoonIcon size={18} stroke={T.gold} />
+            }
+          </TouchableOpacity>
+        ),
         tabBarStyle: {
-          backgroundColor: P.bg,
-          borderTopWidth:  1,
-          borderTopColor:  P.border,
-          height:          56 + insets.bottom,
-          paddingBottom:   insets.bottom,
-          paddingTop:      8,
-          shadowColor:     '#000000',
-          shadowOffset:    { width: 0, height: -2 },
-          shadowOpacity:   0.04,
-          shadowRadius:    4,
-          elevation:       4,
+          backgroundColor:  T.bg1,
+          borderTopWidth:   1,
+          borderTopColor:   T.border,
+          height:           tabBarHeight,
+          paddingBottom:    insets.bottom,
+          paddingTop:       8,
+          shadowColor:      '#000',
+          shadowOffset:     { width: 0, height: -2 },
+          shadowOpacity:    isDark ? 0.4 : 0.06,
+          shadowRadius:     8,
+          elevation:        8,
         },
         tabBarShowLabel: false,
       }}
@@ -120,6 +80,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: 'AeroStep',
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={HomeIcon} label="Home" focused={focused} />
           ),
@@ -128,14 +89,16 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="rewards"
         options={{
+          title: 'Rewards',
           tabBarIcon: ({ focused }) => (
-            <TabIcon IconComponent={RewardsIcon} label="Rewards" focused={focused} />
+            <TabIcon IconComponent={StarIcon} label="Rewards" focused={focused} />
           ),
         }}
       />
       <Tabs.Screen
         name="wallet"
         options={{
+          title: 'Wallet',
           tabBarIcon: ({ focused }) => (
             <TabIcon IconComponent={WalletIcon} label="Wallet" focused={focused} />
           ),
@@ -144,8 +107,9 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
+          title: 'Profile',
           tabBarIcon: ({ focused }) => (
-            <TabIcon IconComponent={ProfileIcon} label="Profile" focused={focused} />
+            <TabIcon IconComponent={UserIcon} label="Profile" focused={focused} />
           ),
         }}
       />
@@ -160,17 +124,22 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     width:          40,
-    height:         30,
-    borderRadius:   8,
+    height:         32,
+    borderRadius:   10,
     alignItems:     'center',
     justifyContent: 'center',
   },
-  iconWrapActive: {
-    backgroundColor: P.bgMid,
-  },
   tabLabel: {
-    fontFamily:    FONTS.caption,
     fontSize:      10,
-    letterSpacing: 0.1,
+    letterSpacing: 0.2,
+  },
+  themeToggle: {
+    width:          36,
+    height:         36,
+    borderRadius:   10,
+    alignItems:     'center',
+    justifyContent: 'center',
+    marginRight:    16,
+    borderWidth:    1,
   },
 });

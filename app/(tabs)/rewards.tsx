@@ -6,200 +6,211 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { P, FONTS, SHADOW } from '../../constants/theme';
+import { useTheme } from '../../constants/ThemeContext';
+import { FONTS } from '../../constants/theme';
 import {
-  CoffeeSVG,
-  BurgerSVG,
-  GiftSVG,
-  BoardingPassSVG,
-  WifiSVG,
-  CoinSVG,
+  CoffeeIcon,
+  BriefcaseIcon,
+  WifiIcon,
+  GiftIcon,
+  PlaneIcon,
+  ChevronRightIcon,
 } from '../../components/svg/illustrations';
-import { PopInView, PressableScale } from '../../components/animations';
+import { PopIn, PressScale } from '../../components/animations';
 
-const TABS = ['All', 'Food', 'Shopping', 'Lounge', 'Travel'];
+const TABS = ['All', 'Lounge', 'Dining', 'Shopping', 'Travel'];
+
 const REWARDS = [
-  { icon: <CoffeeSVG size={36} />,      brand: 'Starbucks',    item: 'Any Beverage',  coins: 500  },
-  { icon: <BurgerSVG size={36} />,      brand: "McDonald's",   item: 'Meal Combo',    coins: 800  },
-  { icon: <GiftSVG size={36} />,        brand: 'Duty Free',    item: 'Gift Voucher',  coins: 1500 },
-  { icon: <BoardingPassSVG size={36}/>, brand: 'IndiGo',       item: 'Lounge Access', coins: 2000 },
-  { icon: <WifiSVG size={36} />,        brand: 'AeroWifi',     item: '1 Hr Premium',  coins: 400  },
-  { icon: <CoffeeSVG size={36} />,      brand: 'Costa Coffee', item: 'Large Latte',   coins: 420  },
+  { Icon: CoffeeIcon,    name: 'Plaza Premium Lounge',  sub: 'Single-visit access',   coins: 2000, avail: true  },
+  { Icon: GiftIcon,      name: 'Duty Free Voucher',     sub: '₹500 off any purchase', coins: 1500, avail: true  },
+  { Icon: WifiIcon,      name: 'AeroWifi Premium',      sub: '1-hour high speed',      coins: 400,  avail: true  },
+  { Icon: PlaneIcon,     name: 'IndiGo Miles Transfer', sub: '100 miles per 500 AC',  coins: 500,  avail: true  },
+  { Icon: BriefcaseIcon, name: 'Business Class Upgrade',sub: 'Partner offer',          coins: 8000, avail: false },
 ];
 
 export default function RewardsScreen() {
+  const { theme: T } = useTheme();
+  const s = makeStyles(T);
   const [activeTab, setActiveTab] = useState('All');
 
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top']}>
-
-        {/* ── Header ── */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.headerEyebrow}>REWARDS STORE</Text>
-            <Text style={styles.headerTitle}>Your Perks</Text>
-          </View>
-          <View style={styles.balanceBadge}>
-            <Text style={styles.balanceText}>2,450 AC</Text>
+    <View style={s.root}>
+      {/* Header */}
+      <View style={s.header}>
+        <Text style={s.eyebrow}>Rewards Store</Text>
+        <View style={s.headerRow}>
+          <Text style={[s.title, { color: T.text }]}>Your Perks</Text>
+          <View style={[s.balancePill, { backgroundColor: T.bg3, borderColor: T.border }]}>
+            <Text style={[s.balanceText, { color: T.gold }]}>2,450 AC</Text>
           </View>
         </View>
 
-        <View style={styles.divider} />
-
-        {/* ── Filter tabs ── */}
+        {/* Horizontal tabs */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsContainer}
+          contentContainerStyle={s.tabScroll}
         >
-          {TABS.map((t) => {
-            const active = activeTab === t;
+          {TABS.map((tab) => {
+            const active = activeTab === tab;
             return (
               <TouchableOpacity
-                key={t}
-                onPress={() => setActiveTab(t)}
-                style={[styles.tabPill, active && styles.tabActive]}
+                key={tab}
+                onPress={() => setActiveTab(tab)}
+                style={[
+                  s.tab,
+                  {
+                    backgroundColor: active ? T.goldDim : 'transparent',
+                    borderColor:     active ? T.borderHi : T.border,
+                  }
+                ]}
               >
-                <Text style={[styles.tabText, active && styles.tabTextActive]}>{t}</Text>
+                <Text style={[
+                  s.tabText,
+                  { color: active ? T.gold : T.textSub, fontFamily: active ? FONTS.heading : FONTS.caption }
+                ]}>
+                  {tab}
+                </Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
+      </View>
 
-        {/* ── Grid ── */}
-        <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
-          {REWARDS.map((r, i) => (
-            <PopInView key={i} delay={i * 60} style={{ width: '48%' }}>
-              <View style={styles.rewardCard}>
-                <View style={styles.rewardIcon}>{r.icon}</View>
-                <Text style={styles.rewardBrand}>{r.brand}</Text>
-                <Text style={styles.rewardItem}>{r.item}</Text>
-                <Text style={styles.rewardPrice}>{r.coins} AC</Text>
-                <PressableScale style={{ width: '100%' }}>
-                  <View style={styles.redeemBtn}>
-                    <Text style={styles.redeemText}>Redeem</Text>
-                  </View>
-                </PressableScale>
+      {/* Rewards List */}
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={s.container}
+        showsVerticalScrollIndicator={false}
+      >
+        {REWARDS.map((item, i) => (
+          <PopIn key={i} delay={i * 60}>
+            <PressScale disabled={!item.avail}>
+              <View style={[
+                s.rewardCard,
+                { backgroundColor: T.bg3, borderColor: T.border },
+                !item.avail && { opacity: 0.45 }
+              ]}>
+                <View style={[s.iconWrap, { backgroundColor: T.bg4, borderColor: T.border }]}>
+                  <item.Icon size={20} stroke={item.avail ? T.textSub : T.textDim} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[s.itemName, { color: T.text }]}>{item.name}</Text>
+                  <Text style={[s.itemSub, { color: T.textDim }]}>{item.sub}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', marginRight: 8 }}>
+                  <Text style={[s.itemCoins, { color: item.avail ? T.gold : T.textDim }]}>
+                    {item.coins.toLocaleString()}
+                  </Text>
+                  <Text style={[s.itemCoinsLbl, { color: T.textDim }]}>coins</Text>
+                </View>
+                <ChevronRightIcon size={16} stroke={T.textDim} />
               </View>
-            </PopInView>
-          ))}
-        </ScrollView>
-
-      </SafeAreaView>
+            </PressScale>
+          </PopIn>
+        ))}
+        <View style={{ height: 24 }} />
+      </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: P.bgDeep },
-  safe: { flex: 1 },
+const makeStyles = (T: ReturnType<typeof useTheme>['theme']) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: T.bg1 },
+    
+    header: {
+      paddingHorizontal: 20,
+      paddingTop: 16,
+      paddingBottom: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: T.border,
+    },
+    eyebrow: {
+      fontFamily:    FONTS.caption,
+      fontStyle:     'italic',
+      fontSize:      13,
+      color:         T.textSub,
+      letterSpacing: 0.1,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 4,
+      marginBottom: 16,
+    },
+    title: {
+      fontFamily: FONTS.display,
+      fontSize: 28,
+      letterSpacing: -0.5,
+    },
+    balancePill: {
+      borderRadius: 12,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    balanceText: {
+      fontFamily: FONTS.heading,
+      fontSize: 13,
+      letterSpacing: -0.2,
+    },
 
-  header: {
-    flexDirection:  'row',
-    justifyContent: 'space-between',
-    alignItems:     'center',
-    paddingHorizontal: 20,
-    paddingTop:        16,
-    paddingBottom:     14,
-    backgroundColor: P.bg,
-  },
-  headerEyebrow: {
-    fontFamily:    FONTS.caption,
-    fontSize:      10,
-    color:         P.textMuted,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  headerTitle: {
-    fontFamily:    FONTS.display,
-    fontSize:      24,
-    color:         P.text,
-    letterSpacing: -0.4,
-    marginTop:     2,
-  },
-  balanceBadge: {
-    paddingHorizontal: 12,
-    paddingVertical:   8,
-    borderRadius:      10,
-    backgroundColor:   P.bgMid,
-    borderWidth:       1,
-    borderColor:       P.border,
-  },
-  balanceText: {
-    fontFamily:    FONTS.display,
-    fontSize:      14,
-    color:         P.text,
-    letterSpacing: -0.2,
-  },
+    tabScroll: {
+      gap: 8,
+      paddingRight: 20,
+    },
+    tab: {
+      paddingHorizontal: 14,
+      paddingVertical: 7,
+      borderRadius: 50,
+      borderWidth: 1,
+    },
+    tabText: {
+      fontSize: 13,
+      letterSpacing: 0.2,
+    },
 
-  divider: { height: 1, backgroundColor: P.border },
+    scroll: { flex: 1 },
+    container: {
+      paddingTop: 16,
+      paddingHorizontal: 20,
+      gap: 12,
+    },
 
-  tabsContainer: { paddingHorizontal: 20, paddingVertical: 12, gap: 8 },
-  tabPill: {
-    paddingHorizontal: 14,
-    paddingVertical:   7,
-    borderRadius:      20,
-    borderWidth:       1,
-    borderColor:       P.border,
-    backgroundColor:   P.bg,
-  },
-  tabActive:     { backgroundColor: P.text, borderColor: P.text },
-  tabText:       { fontFamily: FONTS.body, fontSize: 13, color: P.textSub },
-  tabTextActive: { color: P.bg },
-
-  grid: {
-    flexDirection:  'row',
-    flexWrap:       'wrap',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop:        4,
-    paddingBottom:     36,
-    gap:               12,
-  },
-
-  rewardCard: {
-    borderRadius:    14,
-    borderWidth:     1,
-    borderColor:     P.border,
-    backgroundColor: P.bg,
-    padding:         14,
-    alignItems:      'center',
-    ...SHADOW.sm,
-  },
-  rewardIcon:  { marginBottom: 10 },
-  rewardBrand: {
-    fontFamily: FONTS.heading,
-    fontSize:   13,
-    color:      P.text,
-    textAlign:  'center',
-  },
-  rewardItem: {
-    fontFamily: FONTS.caption,
-    fontSize:   11,
-    color:      P.textMuted,
-    textAlign:  'center',
-    marginTop:  2,
-  },
-  rewardPrice: {
-    fontFamily:    FONTS.display,
-    fontSize:      14,
-    color:         P.text,
-    letterSpacing: -0.2,
-    marginVertical: 8,
-  },
-  redeemBtn: {
-    borderRadius:    10,
-    paddingVertical: 9,
-    backgroundColor: P.text,
-    alignItems:      'center',
-    width:           '100%',
-  },
-  redeemText: {
-    fontFamily:    FONTS.heading,
-    fontSize:      13,
-    color:         P.bg,
-    letterSpacing: 0.1,
-  },
-});
+    rewardCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 16,
+      borderRadius: 18,
+      borderWidth: 1,
+      gap: 14,
+    },
+    iconWrap: {
+      width: 46, height: 46,
+      borderRadius: 14,
+      borderWidth: 1,
+      alignItems: 'center', justifyContent: 'center',
+    },
+    itemName: {
+      fontFamily: FONTS.body,
+      fontSize: 14,
+      letterSpacing: -0.1,
+    },
+    itemSub: {
+      fontFamily: FONTS.caption,
+      fontSize: 12,
+      marginTop: 2,
+    },
+    itemCoins: {
+      fontFamily: FONTS.display,
+      fontSize: 14,
+      letterSpacing: -0.2,
+    },
+    itemCoinsLbl: {
+      fontFamily: FONTS.caption,
+      fontSize: 10,
+      marginTop: 1,
+    },
+  });

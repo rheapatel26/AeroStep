@@ -5,309 +5,294 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { P, FONTS, SHADOW } from '../../constants/theme';
-import DCard from '../../components/ui/DCard';
+import { router } from 'expo-router';
+import { useTheme } from '../../constants/ThemeContext';
+import { FONTS, cardShadow, glowShadow } from '../../constants/theme';
 import {
-  CoinSVG,
-  FlameSVG,
-  WalkerSVG,
+  BellIcon,
+  MapPinIcon,
+  CoffeeIcon,
+  BriefcaseIcon,
+  WifiIcon,
+  GiftIcon,
+  ChevronRightIcon,
   FootprintSVG,
-  CoffeeSVG,
-  SuitcaseSVG,
-  BoardingPassSVG,
 } from '../../components/svg/illustrations';
 import {
-  ProgressRing,
-  AnimatedCoin,
-  AnimatedWalker,
-  FootstepPulse,
-  AnimatedProgressBar,
-  PopInView,
-  AnimatedFlame,
+  MultiRing,
+  BreathingGlow,
+  AnimatedBar,
+  PopIn,
+  StepPulse,
+  PressScale,
 } from '../../components/animations';
 
-const steps = 6842;
-const goal  = 10000;
+const { width } = Dimensions.get('window');
+
+const STEPS = 6842;
+const GOAL  = 10000;
+
+const OFFERS = [
+  { Icon: CoffeeIcon,    name: 'Plaza Premium Lounge',  sub: 'T2 · 3 min walk',   coins: 2000 },
+  { Icon: BriefcaseIcon, name: 'Duty Free',             sub: 'T2 · Arrivals',      coins: 1200 },
+  { Icon: WifiIcon,      name: 'AeroWifi Premium',      sub: 'All Terminals · 1h', coins: 400  },
+  { Icon: GiftIcon,      name: 'IndiGo Miles Voucher',  sub: 'Transfer · Anytime', coins: 500  },
+];
 
 export default function HomeScreen() {
+  const { theme: T } = useTheme();
+  const s = makeStyles(T);
+
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* ── Header ── */}
-          <View style={styles.header}>
+    <View style={s.root}>
+      <ScrollView
+        style={s.scroll}
+        contentContainerStyle={s.container}
+        showsVerticalScrollIndicator={false}
+      >
+
+        {/* ── Location bar ── */}
+        <PopIn delay={0}>
+          <View style={s.locationRow}>
             <View>
-              <Text style={styles.greeting}>Good afternoon,</Text>
-              <Text style={styles.greetingName}>Maya</Text>
-              <View style={styles.locationRow}>
-                <View style={styles.terminalBadge}>
-                  <Text style={styles.terminalText}>T2</Text>
-                </View>
-                <Text style={styles.locationText}>Terminal 2 · BLR Airport</Text>
+              <Text style={s.eyebrow}>Terminal 2, BLR</Text>
+              <View style={s.locationInner}>
+                <MapPinIcon size={14} stroke={T.gold} />
+                <Text style={s.locationText}>Kempegowda International</Text>
               </View>
             </View>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>M</Text>
+            <PressScale>
+              <View style={s.bellBtn}>
+                <BellIcon size={20} stroke={T.textSub} />
+              </View>
+            </PressScale>
+          </View>
+        </PopIn>
+
+        {/* ── Step ring — focal point ── */}
+        <View style={s.ringSection}>
+          {/* Glow behind ring */}
+          <BreathingGlow duration={4500}>
+            <View style={[s.ringGlow, { backgroundColor: T.goldGlow }]} />
+          </BreathingGlow>
+
+          <PopIn delay={100}>
+            <Text style={s.eyebrow}>Today's Progress</Text>
+          </PopIn>
+
+          <View style={s.ringWrap}>
+            <MultiRing
+              progress={STEPS / GOAL}
+              size={224}
+              gold={T.gold}
+              trackColor={`${T.gold}22`}
+            />
+            {/* Center text */}
+            <View style={s.ringCenter}>
+              <Text style={[s.stepNumeral, { color: T.text }]}>
+                {STEPS.toLocaleString()}
+              </Text>
+              <Text style={[s.stepSub, { color: T.textSub }]}>
+                of {GOAL.toLocaleString()} steps
+              </Text>
             </View>
           </View>
 
-          {/* ── Divider ── */}
-          <View style={styles.divider} />
-
-          {/* ── Step counter card ── */}
-          <PopInView delay={60}>
-            <DCard style={styles.stepCard}>
-              <View style={styles.stepCardInner}>
-                {/* Ring */}
-                <View style={styles.ringContainer}>
-                  <ProgressRing progress={steps / goal} size={140} />
-                  <View style={styles.ringCenter}>
-                    <Text style={styles.stepCount}>{steps.toLocaleString()}</Text>
-                    <Text style={styles.stepGoal}>/ {goal.toLocaleString()}</Text>
-                    <Text style={styles.stepLabel}>steps</Text>
-                  </View>
-                </View>
-
-                {/* Stats column */}
-                <View style={styles.statsCol}>
-                  {[
-                    { label: 'Coins Today',  value: '682',     sub: 'AC' },
-                    { label: 'Distance',      value: '4.8 km',  sub: null },
-                    { label: 'Streak',        value: '15 days', sub: null },
-                  ].map((s, i) => (
-                    <PopInView key={i} delay={100 + i * 70}>
-                      <View style={styles.statItem}>
-                        <Text style={styles.statLabel}>{s.label}</Text>
-                        <View style={styles.statValueRow}>
-                          <Text style={styles.statValue}>{s.value}</Text>
-                          {s.sub && <Text style={styles.statSub}>{s.sub}</Text>}
-                        </View>
-                      </View>
-                    </PopInView>
-                  ))}
-                </View>
-              </View>
-
-              {/* Walker trail */}
-              <View style={styles.trailRow}>
-                {[false, true, false, true, false].map((flip, i) => (
-                  <FootstepPulse key={i} delay={i * 200}>
-                    <FootprintSVG size={11} flip={flip} />
-                  </FootstepPulse>
-                ))}
-                <AnimatedWalker>
-                  <WalkerSVG size={52} />
-                </AnimatedWalker>
-                {[0, 1, 2, 3].map((i) => (
-                  <AnimatedCoin key={i} delay={i * 220}>
-                    <CoinSVG size={11 + i * 2} />
-                  </AnimatedCoin>
-                ))}
-              </View>
-            </DCard>
-          </PopInView>
-
-          {/* ── Daily challenge ── */}
-          <PopInView delay={180}>
-            <DCard style={styles.challengeCard}>
-              <View style={styles.challengeHeader}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.challengeEyebrow}>TODAY'S CHALLENGE</Text>
-                  <Text style={styles.challengeTitle}>Terminal Explorer</Text>
-                  <Text style={styles.challengeSub}>Walk all 3 terminals · 8,000 steps</Text>
-                </View>
-                <View style={styles.rewardBadge}>
-                  <Text style={styles.rewardBadgeText}>+250</Text>
-                  <Text style={styles.rewardBadgeSub}>AC</Text>
-                </View>
-              </View>
-
-              <View style={styles.progressRow}>
-                <View style={styles.progressBarWrap}>
-                  <AnimatedProgressBar progress={0.68} color={P.text} height={4} />
-                </View>
-                <Text style={styles.progressPct}>68%</Text>
-              </View>
-            </DCard>
-          </PopInView>
-
-          {/* ── Nearby offers ── */}
-          <View>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Nearby Offers</Text>
-              <TouchableOpacity>
-                <Text style={styles.seeAll}>See all</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.offersScroll}>
+          {/* Quick stats row */}
+          <PopIn delay={220}>
+            <View style={[s.statsRow, { borderColor: T.border }]}>
               {[
-                { icon: <CoffeeSVG size={34} />,       name: 'Starbucks',     sub: 'T1 · Gate 14',  coins: 500 },
-                { icon: <SuitcaseSVG size={30} />,      name: 'Duty Free',     sub: 'T2 · Arrivals', coins: 1200 },
-                { icon: <BoardingPassSVG size={38} />,  name: 'IndiGo Lounge', sub: 'T3',            coins: 2000 },
-              ].map((o, i) => (
-                <PopInView key={i} delay={260 + i * 70}>
-                  <View style={styles.offerCard}>
-                    <View style={styles.offerIcon}>{o.icon}</View>
-                    <Text style={styles.offerName}>{o.name}</Text>
-                    <Text style={styles.offerSub}>{o.sub}</Text>
-                    <View style={styles.offerCoinsRow}>
-                      <Text style={styles.offerCoins}>{o.coins} AC</Text>
-                    </View>
-                  </View>
-                </PopInView>
+                { val: '4.8 km', lbl: 'Distance' },
+                { val: '312',    lbl: 'Calories'  },
+                { val: '15 d',   lbl: 'Streak'    },
+              ].map((stat, i) => (
+                <View key={i} style={[s.statItem, i < 2 && { borderRightWidth: 1, borderRightColor: T.border }]}>
+                  <Text style={[s.statVal, { color: T.text }]}>{stat.val}</Text>
+                  <Text style={[s.statLbl, { color: T.textDim }]}>{stat.lbl}</Text>
+                </View>
               ))}
-            </ScrollView>
-          </View>
+            </View>
+          </PopIn>
+        </View>
 
-        </ScrollView>
-      </SafeAreaView>
+        {/* ── Start Walk CTA ── */}
+        <PopIn delay={300}>
+          <PressScale onPress={() => router.push('/walk')} style={s.ctaWrap}>
+            <View style={[s.ctaBtn, { backgroundColor: T.text }]}>
+              <Text style={[s.ctaLabel, { color: T.bg0 }]}>
+                Start Walking Session
+              </Text>
+            </View>
+          </PressScale>
+        </PopIn>
+
+        {/* ── Footstep trail ── */}
+        <View style={s.trailRow}>
+          {[false, true, false, true, false, true].map((flip, i) => (
+            <StepPulse key={i} delay={i * 200}>
+              <FootprintSVG size={11} stroke={T.gold} flip={flip} />
+            </StepPulse>
+          ))}
+        </View>
+
+        {/* ── Daily challenge ── */}
+        <PopIn delay={380}>
+          <View style={[s.card, { backgroundColor: T.bg3, borderColor: T.border }]}>
+            <View style={s.challengeHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.eyebrow}>Today's Challenge</Text>
+                <Text style={[s.challengeTitle, { color: T.text }]}>Terminal Explorer</Text>
+                <Text style={[s.challengeSub, { color: T.textSub }]}>
+                  Walk all 3 terminals · 8,000 steps
+                </Text>
+              </View>
+              <View style={[s.rewardPill, { backgroundColor: T.goldDim, borderColor: T.borderHi }]}>
+                <Text style={[s.rewardText, { color: T.gold }]}>+250</Text>
+                <Text style={[s.rewardSub, { color: T.gold }]}>AC</Text>
+              </View>
+            </View>
+            <View style={[s.barTrack, { backgroundColor: T.bg4 }]}>
+              <AnimatedBar progress={0.68} color={T.gold} height={3} />
+            </View>
+            <Text style={[s.barPct, { color: T.textSub }]}>68% complete</Text>
+          </View>
+        </PopIn>
+
+        {/* ── Nearby offers ── */}
+        <View style={s.sectionHeader}>
+          <Text style={[s.sectionTitle, { color: T.text }]}>Nearby Offers</Text>
+          <Text style={[s.seeAll, { color: T.gold }]}>See all</Text>
+        </View>
+
+        {OFFERS.map((offer, i) => (
+          <PopIn key={i} delay={440 + i * 60}>
+            <PressScale>
+              <View style={[s.offerRow, { backgroundColor: T.bg3, borderColor: T.border }]}>
+                <View style={[s.offerIcon, { backgroundColor: T.bg4 }]}>
+                  <offer.Icon size={20} stroke={T.textSub} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[s.offerName, { color: T.text }]}>{offer.name}</Text>
+                  <Text style={[s.offerSub, { color: T.textDim }]}>{offer.sub}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', marginRight: 4 }}>
+                  <Text style={[s.offerCoins, { color: T.gold }]}>{offer.coins}</Text>
+                  <Text style={[s.offerCoinLbl, { color: T.textDim }]}>coins</Text>
+                </View>
+                <ChevronRightIcon size={16} stroke={T.textDim} />
+              </View>
+            </PressScale>
+          </PopIn>
+        ))}
+
+        <View style={{ height: 24 }} />
+      </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: P.bgDeep },
-  safe:   { flex: 1 },
-  scroll: { flex: 1 },
-  container: { padding: 20, paddingBottom: 36, gap: 16 },
+const makeStyles = (T: ReturnType<typeof useTheme>['theme']) =>
+  StyleSheet.create({
+    root:   { flex: 1, backgroundColor: T.bg1 },
+    scroll: { flex: 1 },
+    container: { paddingTop: 8, paddingHorizontal: 20, gap: 10 },
 
-  // Header
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  greeting: { fontFamily: FONTS.caption, fontSize: 13, color: P.textMuted },
-  greetingName: {
-    fontFamily:    FONTS.display,
-    fontSize:      26,
-    color:         P.text,
-    letterSpacing: -0.5,
-    marginTop:     2,
-  },
-  locationRow:   { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 },
-  terminalBadge: {
-    paddingHorizontal: 7,
-    paddingVertical:   3,
-    borderRadius:      6,
-    backgroundColor:   P.bgMid,
-    borderWidth:       1,
-    borderColor:       P.border,
-  },
-  terminalText: { fontFamily: FONTS.display, fontSize: 10, color: P.textSub, letterSpacing: 0.5 },
-  locationText: { fontFamily: FONTS.caption, fontSize: 12, color: P.textMuted },
-  avatar: {
-    width:           42,
-    height:          42,
-    borderRadius:    12,
-    backgroundColor: P.text,
-    alignItems:      'center',
-    justifyContent:  'center',
-  },
-  avatarText: { fontFamily: FONTS.display, fontSize: 18, color: P.bg },
+    // Location
+    locationRow:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 4 },
+    locationInner: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
+    locationText:  { fontFamily: FONTS.caption, fontSize: 12, color: T.textSub, letterSpacing: 0.2 },
+    bellBtn: {
+      width: 40, height: 40, borderRadius: 12,
+      backgroundColor: T.bg3, borderWidth: 1, borderColor: T.border,
+      alignItems: 'center', justifyContent: 'center',
+    },
 
-  divider: { height: 1, backgroundColor: P.border },
+    // Ring section
+    ringSection: { alignItems: 'center', gap: 4, marginTop: 4 },
+    ringGlow: {
+      position: 'absolute', width: 280, height: 280,
+      borderRadius: 140, opacity: 1,
+    },
+    ringWrap:   { position: 'relative', width: 224, height: 224 },
+    ringCenter: {
+      position: 'absolute', inset: 0,
+      alignItems: 'center', justifyContent: 'center',
+    },
+    stepNumeral: {
+      fontFamily:    FONTS.display,
+      fontSize:      36,
+      letterSpacing: -1.2,
+      lineHeight:    40,
+    },
+    stepSub: {
+      fontFamily: FONTS.caption,
+      fontSize:   12,
+      marginTop:  4,
+      letterSpacing: 0.2,
+    },
 
-  // Step card
-  stepCard:      { padding: 0, backgroundColor: P.bg },
-  stepCardInner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
-  ringContainer: { position: 'relative', width: 140, height: 140, flexShrink: 0 },
-  ringCenter: {
-    position:       'absolute', top: 0, left: 0, right: 0, bottom: 0,
-    alignItems:     'center',   justifyContent: 'center',
-  },
-  stepCount: {
-    fontFamily:    FONTS.display,
-    fontSize:      24,
-    color:         P.text,
-    lineHeight:    28,
-    letterSpacing: -0.5,
-  },
-  stepGoal:  { fontFamily: FONTS.caption, fontSize: 11, color: P.textMuted },
-  stepLabel: { fontFamily: FONTS.caption, fontSize: 11, color: P.textSub, marginTop: 1 },
+    // Stats row
+    statsRow: {
+      flexDirection: 'row',
+      borderTopWidth: 1,
+      borderBottomWidth: 1,
+      width: width - 40,
+      marginTop: 4,
+    },
+    statItem:  { flex: 1, alignItems: 'center', paddingVertical: 14 },
+    statVal:   { fontFamily: FONTS.display, fontSize: 18, letterSpacing: -0.5 },
+    statLbl:   { fontFamily: FONTS.caption, fontSize: 10, marginTop: 3, letterSpacing: 0.4 },
 
-  statsCol: { flex: 1, gap: 14 },
-  statItem: { gap: 1 },
-  statLabel: { fontFamily: FONTS.caption, fontSize: 10, color: P.textMuted, letterSpacing: 0.4, textTransform: 'uppercase' },
-  statValueRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  statValue: { fontFamily: FONTS.display, fontSize: 18, color: P.text, letterSpacing: -0.2 },
-  statSub:   { fontFamily: FONTS.caption, fontSize: 11, color: P.textMuted },
+    // CTA
+    ctaWrap: { width: '100%', marginTop: 6 },
+    ctaBtn:  { borderRadius: 50, paddingVertical: 17, alignItems: 'center' },
+    ctaLabel: { fontFamily: FONTS.heading, fontSize: 16, letterSpacing: -0.2 },
 
-  trailRow: {
-    flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center',
-    gap: 4, paddingHorizontal: 16, paddingBottom: 14, overflow: 'hidden',
-  },
+    // Trail
+    trailRow: {
+      flexDirection: 'row', justifyContent: 'center',
+      alignItems: 'flex-end', gap: 8, marginVertical: 4,
+    },
 
-  // Challenge card
-  challengeCard: { padding: 0, backgroundColor: P.bg },
-  challengeHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    padding: 16, paddingBottom: 12,
-  },
-  challengeEyebrow: {
-    fontFamily:    FONTS.caption,
-    fontSize:      10,
-    color:         P.textMuted,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  challengeTitle: {
-    fontFamily:    FONTS.display,
-    fontSize:      18,
-    color:         P.text,
-    letterSpacing: -0.2,
-    marginTop:     3,
-  },
-  challengeSub: { fontFamily: FONTS.caption, fontSize: 12, color: P.textSub, marginTop: 2 },
-  rewardBadge: {
-    flexDirection:   'row',
-    alignItems:      'baseline',
-    gap:             3,
-    borderRadius:    10,
-    paddingHorizontal: 10,
-    paddingVertical:   6,
-    backgroundColor: P.text,
-  },
-  rewardBadgeText: { fontFamily: FONTS.display, fontSize: 13, color: P.bg },
-  rewardBadgeSub:  { fontFamily: FONTS.caption, fontSize: 10, color: 'rgba(255,255,255,0.7)' },
+    // Challenge card
+    card: { borderRadius: 20, borderWidth: 1, padding: 16, gap: 10 },
+    challengeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+    challengeTitle: { fontFamily: FONTS.display, fontSize: 18, letterSpacing: -0.4, marginTop: 3 },
+    challengeSub:   { fontFamily: FONTS.caption, fontSize: 12, marginTop: 3 },
+    rewardPill: {
+      borderRadius: 10, borderWidth: 1,
+      paddingHorizontal: 10, paddingVertical: 7,
+      alignItems: 'center',
+    },
+    rewardText: { fontFamily: FONTS.display, fontSize: 15, letterSpacing: -0.3 },
+    rewardSub:  { fontFamily: FONTS.caption, fontSize: 9, marginTop: 1 },
+    barTrack:   { height: 3, borderRadius: 2, overflow: 'hidden' },
+    barPct:     { fontFamily: FONTS.caption, fontSize: 11, letterSpacing: 0.2 },
 
-  progressRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 16, paddingBottom: 14,
-  },
-  progressBarWrap: {
-    flex: 1, height: 4, borderRadius: 2,
-    backgroundColor: P.bgMid, overflow: 'hidden',
-  },
-  progressPct: { fontFamily: FONTS.heading, fontSize: 12, color: P.text, width: 34, textAlign: 'right' },
+    // Section header
+    sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+    sectionTitle:  { fontFamily: FONTS.heading, fontSize: 17, letterSpacing: -0.3 },
+    seeAll:        { fontFamily: FONTS.caption, fontSize: 13, letterSpacing: 0.1 },
 
-  // Nearby offers
-  sectionHeader: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10,
-  },
-  sectionTitle: {
-    fontFamily:    FONTS.heading,
-    fontSize:      17,
-    color:         P.text,
-    letterSpacing: -0.2,
-  },
-  seeAll: { fontFamily: FONTS.caption, fontSize: 13, color: P.textSub },
-  offersScroll: { overflow: 'visible' },
-  offerCard: {
-    width:           122,
-    borderRadius:    14,
-    borderWidth:     1,
-    borderColor:     P.border,
-    backgroundColor: P.bg,
-    padding:         14,
-    marginRight:     10,
-    ...SHADOW.sm,
-  },
-  offerIcon:     { alignItems: 'center', marginBottom: 8 },
-  offerName:     { fontFamily: FONTS.heading, fontSize: 13, color: P.text, textAlign: 'center' },
-  offerSub:      { fontFamily: FONTS.caption, fontSize: 10, color: P.textMuted, textAlign: 'center', marginTop: 2 },
-  offerCoinsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  offerCoins:    { fontFamily: FONTS.heading, fontSize: 12, color: P.textSub },
-});
+    // Offer row
+    offerRow: {
+      flexDirection: 'row', alignItems: 'center',
+      gap: 12, padding: 14, borderRadius: 18, borderWidth: 1,
+    },
+    offerIcon:   { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+    offerName:   { fontFamily: FONTS.body, fontSize: 14, letterSpacing: -0.1 },
+    offerSub:    { fontFamily: FONTS.caption, fontSize: 11, marginTop: 2 },
+    offerCoins:  { fontFamily: FONTS.display, fontSize: 14, letterSpacing: -0.3 },
+    offerCoinLbl:{ fontFamily: FONTS.caption, fontSize: 9, marginTop: 1 },
+
+    eyebrow: {
+      fontFamily:    FONTS.caption,
+      fontStyle:     'italic',
+      fontSize:      13,
+      color:         T.textSub,
+      letterSpacing: 0.1,
+    },
+  });
